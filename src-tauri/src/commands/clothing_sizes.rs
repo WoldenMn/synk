@@ -1,34 +1,29 @@
 use crate::error::AppError;
 use serde::{Deserialize, Serialize};
 use sqlx::SqlitePool;
+use std::collections::BTreeMap;
 use tauri::State;
 
-#[derive(Debug, Serialize)]
-pub struct ClothingInputs {
-    pub chest: Option<f64>,
-    pub neck: Option<f64>,
-    pub waist: Option<f64>,
-    pub inseam: Option<f64>,
-}
-
-async fn latest_by_slug(pool: &SqlitePool, slug: &str) -> Result<Option<f64>, sqlx::Error> {
-    sqlx::query_scalar::<_, f64>(
-        "SELECT mm.value FROM manual_measurements mm \
-         JOIN measurement_types mt ON mt.id = mm.measurement_type_id \
-         WHERE mt.slug = ?1 ORDER BY mm.measured_at DESC, mm.id DESC LIMIT 1",
-    )
-    .bind(slug)
-    .fetch_optional(pool)
-    .await
-}
+// Derniere valeur de chaque mensuration, par slug. Le frontend choisit les
+// mesures que lit chaque categorie de taille (clothingSizes/registry.ts) :
+// une categorie neuve ne demande aucune retouche ici.
+pub type ClothingInputs = BTreeMap<String, f64>;
 
 pub async fn get_clothing_inputs_inner(pool: &SqlitePool) -> Result<ClothingInputs, AppError> {
-    Ok(ClothingInputs {
-        chest: latest_by_slug(pool, "chest").await?,
-        neck: latest_by_slug(pool, "neck").await?,
-        waist: latest_by_slug(pool, "waist").await?,
-        inseam: latest_by_slug(pool, "inseam").await?,
-    })
+    let rows: Vec<(String, f64)> = sqlx::query_as(
+        "SELECT slug, value FROM ( \
+           SELECT mt.slug AS slug, mm.value AS value, \
+                  ROW_NUMBER() OVER ( \
+                    PARTITION BY mm.measurement_type_id \
+                    ORDER BY mm.measured_at DESC, mm.id DESC \
+                  ) AS rang \
+           FROM manual_measurements mm \
+           JOIN measurement_types mt ON mt.id = mm.measurement_type_id \
+         ) WHERE rang = 1",
+    )
+    .fetch_all(pool)
+    .await?;
+    Ok(rows.into_iter().collect())
 }
 
 #[tauri::command]

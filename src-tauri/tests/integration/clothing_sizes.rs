@@ -56,20 +56,45 @@ async fn test_clothing_inputs_empty_then_latest() {
     let pool = crate::common::memory_pool().await;
 
     let empty: ClothingInputs = get_clothing_inputs_inner(&pool).await.unwrap();
-    assert_eq!(empty.chest, None);
-    assert_eq!(empty.inseam, None);
+    assert!(empty.is_empty());
 
     insert_measure(&pool, "chest", 90.0).await;
     insert_measure(&pool, "chest", 98.0).await;
     insert_measure(&pool, "neck", 40.0).await;
     insert_measure(&pool, "waist", 84.0).await;
     insert_measure(&pool, "inseam", 84.0).await;
+    insert_measure(&pool, "head", 57.0).await;
+    insert_measure(&pool, "wrist_left", 17.5).await;
 
     let got: ClothingInputs = get_clothing_inputs_inner(&pool).await.unwrap();
-    assert_eq!(got.chest, Some(98.0));
-    assert_eq!(got.neck, Some(40.0));
-    assert_eq!(got.waist, Some(84.0));
-    assert_eq!(got.inseam, Some(84.0));
+    assert_eq!(got.get("chest"), Some(&98.0));
+    assert_eq!(got.get("neck"), Some(&40.0));
+    assert_eq!(got.get("waist"), Some(&84.0));
+    assert_eq!(got.get("inseam"), Some(&84.0));
+    assert_eq!(got.get("head"), Some(&57.0));
+    assert_eq!(got.get("wrist_left"), Some(&17.5));
+    assert_eq!(got.len(), 6, "une seule valeur par mesure, la derniere");
+}
+
+#[tokio::test]
+async fn test_clothing_inputs_latest_date_wins_over_insert_order() {
+    let pool = crate::common::memory_pool().await;
+    for (date, value) in [
+        ("2026-06-10T08:00:00Z", 95.0),
+        ("2026-05-01T08:00:00Z", 91.0),
+    ] {
+        sqlx::query(
+            "INSERT INTO manual_measurements_legacy (measurement_type_id, measured_at, value) \
+             SELECT id, ?1, ?2 FROM measurement_types_legacy WHERE slug = 'chest'",
+        )
+        .bind(date)
+        .bind(value)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+    let got = get_clothing_inputs_inner(&pool).await.unwrap();
+    assert_eq!(got.get("chest"), Some(&95.0));
 }
 
 #[tokio::test]

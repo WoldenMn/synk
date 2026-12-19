@@ -16,6 +16,7 @@ interface SizeEditDialogProps {
   onOpenChange: (open: boolean) => void;
   category: string;
   label: string;
+  placeholder?: string;
   current: string | null;
   source: "override" | "manual";
 }
@@ -25,6 +26,7 @@ export function SizeEditDialog({
   onOpenChange,
   category,
   label,
+  placeholder = "Ex : 52",
   current,
   source,
 }: SizeEditDialogProps) {
@@ -62,7 +64,7 @@ export function SizeEditDialog({
             id="size-value"
             value={value}
             onChange={(e) => setValue(e.target.value)}
-            placeholder="Ex : 52"
+            placeholder={placeholder}
           />
         </div>
         <DialogFooter>

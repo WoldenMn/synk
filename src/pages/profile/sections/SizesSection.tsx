@@ -1,14 +1,6 @@
 import { Link } from "react-router-dom";
 import type { SizeEntry } from "@/features/profileCard/types";
 
-const CATEGORY_LABELS: Record<string, string> = {
-  top: "Haut",
-  shirt: "Chemise",
-  jacket: "Veste",
-  pants: "Pantalon",
-  shoes: "Pointure",
-};
-
 export function SizesSection({ sizes }: { sizes: SizeEntry[] }) {
   return (
     <section>
@@ -21,7 +13,7 @@ export function SizesSection({ sizes }: { sizes: SizeEntry[] }) {
         <dl className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-sm">
           {sizes.map((s) => (
             <div key={s.category} className="flex justify-between border-b py-1">
-              <dt className="text-muted-foreground">{CATEGORY_LABELS[s.category] ?? s.category}</dt>
+              <dt className="text-muted-foreground">{s.label}</dt>
               <dd className="font-medium">{s.value}</dd>
             </div>
           ))}

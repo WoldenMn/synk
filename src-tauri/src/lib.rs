@@ -11,6 +11,7 @@ pub mod metric_legacy;
 pub mod metric_model;
 pub mod metric_repository;
 pub mod services;
+pub mod size_catalog;
 pub mod sources;
 pub mod utils;
 pub mod validation;

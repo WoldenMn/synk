@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
-import { safeGetItem, safeSetItem, isString } from "@/lib/storage";
+import { safeGetItem, safeSetItem } from "@/lib/storage";
 
 interface SyncState {
   isSyncing: boolean;
@@ -11,11 +11,17 @@ interface SyncState {
   setSyncInterval: (hours: number) => void;
 }
 
-const initialInterval = (() => {
-  const raw = safeGetItem("synk-sync-interval", isString);
-  const n = Number(raw ?? "6");
-  return Number.isFinite(n) && n >= 0 ? n : 6;
-})();
+const DEFAULT_INTERVAL = 6;
+
+const toInterval = (v: unknown): number | null => {
+  const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+const isSyncInterval = (v: unknown): v is number | string => toInterval(v) !== null;
+
+const initialInterval =
+  toInterval(safeGetItem("synk-sync-interval", isSyncInterval)) ?? DEFAULT_INTERVAL;
 
 export const useSyncStore = create<SyncState>()(
   devtools(

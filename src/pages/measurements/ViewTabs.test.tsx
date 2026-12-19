@@ -13,7 +13,7 @@ describe("bascules de Mensurations", () => {
     ).toBeInTheDocument();
   });
 
-  it("le système de tailles actif est annoncé", () => {
+  it("le système de tailles et la coupe actifs sont annoncés", () => {
     render(
       <SizesHeader
         brand={null}
@@ -21,9 +21,13 @@ describe("bascules de Mensurations", () => {
         setSelectedBrand={vi.fn()}
         sizeSystem="us"
         setSizeSystem={vi.fn()}
+        fit="ample"
+        setFit={vi.fn()}
       />
     );
-    expect(screen.getByRole("button", { name: "us", pressed: true })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "eu", pressed: false })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "US", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "EU", pressed: false })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ample", pressed: true })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Baggy", pressed: false })).toBeInTheDocument();
   });
 });

@@ -38,8 +38,8 @@ const fullCard: ProfileCard = {
   ],
   health: { active_treatments: ["Doliprane"] },
   sizes: [
-    { category: "top", value: "L" },
-    { category: "shoes", value: "43" },
+    { category: "top", label: "Haut", value: "L" },
+    { category: "shoes", label: "Chaussures", value: "43" },
   ],
   records: [
     {
@@ -85,10 +85,10 @@ describe("Page Profil", () => {
     expect(screen.getByText("Doliprane")).toBeInTheDocument();
   });
 
-  it("traduit la catégorie shoes en Pointure", () => {
+  it("affiche le libellé de la catégorie, jamais sa clé", () => {
     currentCard = fullCard;
     mount();
-    expect(screen.getByText("Pointure")).toBeInTheDocument();
+    expect(screen.getByText("Chaussures")).toBeInTheDocument();
     expect(screen.queryByText("shoes")).not.toBeInTheDocument();
   });
 

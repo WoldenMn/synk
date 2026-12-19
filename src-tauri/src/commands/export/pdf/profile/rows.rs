@@ -63,7 +63,7 @@ pub(super) fn treatment_rows(card: &ProfileCard) -> Vec<(String, String)> {
 pub(super) fn size_rows(card: &ProfileCard) -> Vec<(String, String)> {
     card.sizes
         .iter()
-        .map(|s| (s.category.clone(), s.value.clone()))
+        .map(|s| (s.label.clone(), s.value.clone()))
         .collect()
 }
 

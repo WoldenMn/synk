@@ -15,7 +15,7 @@ L'interface React 19 de Synk (TypeScript strict, Tailwind 4, TanStack Query 5, Z
 | `components/layout/` | `AppLayout`, `Header`, `Sidebar`, `QuickAddButton`, `RouteErrorBoundary`. |
 | `hooks/` | `createCrudHook`, `useSync`, `useAppReady` (+ `appReady/`), `useTimeRange`, `useKeyboardShortcuts`, `useLayoutShortcuts`, `useRouteAnnouncement`, `useEntranceOnce`. |
 | `lib/` | Formatage, dates, erreurs, constantes de navigation, aides de graphiques (`lib/charts/`), stockage sûr, raccourcis. `lib` ne dépend d'aucune couche supérieure (règle ESLint). |
-| `stores/` | `uiStore` (thème, couleur d'accent, barre latérale repliée, pages masquées, système de tailles, ajout rapide) et `syncStore` (synchro en cours, progression, intervalle). Les choix de l'utilisateur sont gardés dans `localStorage` par `lib/storage.ts`, jamais en base. |
+| `stores/` | `uiStore` (thème, couleur d'accent, barre latérale repliée, pages masquées, ajout rapide) et `syncStore` (synchro en cours, progression, intervalle). Les choix de l'utilisateur sont gardés dans `localStorage` par `lib/storage.ts`, jamais en base. |
 | `styles/` | `globals.css` : thème et Tailwind 4 (section Theme et Tailwind 4). |
 
 L'alias `@/` pointe vers `src/`. Un `index.ts` (barrel) existe dans `components/shared`, `components/charts` et `hooks`. Le barrel de `shared` ne ré-exporte jamais l'assistant de premier lancement ni les formulaires de saisie rapide, qui restent chargés à la demande.
@@ -147,7 +147,7 @@ initial etait `"sizes"`) :
 | Onglet | Composant | Contenu |
 |---|---|---|
 | **Fiche** (defaut) | `src/pages/measurements/SheetView.tsx` | Silhouettes face/dos annotees des 22 mesures cles, tableau des 47 mensurations groupees par zone, boutons "Nouveau releve" (ouvre `MeasurementWizard`) et "Exporter en PDF". |
-| Tailles | `SizesView` | Assistant taille par marque (V2.13.0, voir historique projet). |
+| Tailles | `SizesView` | Tailles par groupe (hauts, bas, accessoires, pieds), par coupe et par marque, lues du registre `features/clothingSizes/registry.ts` (D85). Système EU/US/UK et coupe gardés par `clothingSizes/preferences.ts`. |
 | Tours de corps | `MeasurementGrid` / `MeasurementDetail` | Grille de types de mensurations legacy (objectifs, historique par type). |
 
 ### Export PDF
@@ -187,7 +187,7 @@ source via un `Link` (`/body`, `/measurements`, `/medications`) :
 | `BodySection` | `body` | Age, sexe, taille (profil), puis poids, IMC, masse grasse, masse musculaire, hydratation, date de la derniere pesee (Withings) |
 | `MeasurementsSection` | `key_measurements` | Mensurations cles (sous-ensemble `is_key` du catalogue bodyProfile) |
 | `HealthSection` | `health` | Traitements en cours uniquement (lus depuis `medications`) |
-| `SizesSection` | `sizes` | Tailles de vetements (lues depuis `clothing_sizes`) |
+| `SizesSection` | `sizes` | Tailles de vetements (lues depuis `clothing_sizes`, libellé posé par `size_catalog.rs`) |
 | `RecordsSection` | `records` | Records personnels avec leur date d'obtention (poids min/max, meilleur total de pas, plus longue nuit, meilleur score de sommeil, FC la plus basse, entrainement le plus long) |
 
 ### Export PDF

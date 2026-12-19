@@ -29,6 +29,7 @@ pub struct Health {
 #[derive(Debug, Serialize)]
 pub struct SizeEntry {
     pub category: String,
+    pub label: String,
     pub value: String,
 }
 

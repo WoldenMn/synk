@@ -28,14 +28,6 @@ function loadTheme(): Theme {
   return safeGetItem("synk-theme", isTheme) ?? "dark";
 }
 
-const SIZE_SYSTEMS = ["eu", "us", "uk"] as const;
-type SizeSystem = (typeof SIZE_SYSTEMS)[number];
-const isSizeSystem = (v: unknown): v is SizeSystem =>
-  isString(v) && (SIZE_SYSTEMS as readonly string[]).includes(v);
-function loadSizeSystem(): SizeSystem {
-  return safeGetItem("synk-size-system", isSizeSystem) ?? "eu";
-}
-
 function applyColorTheme(theme: ColorTheme) {
   const el = document.documentElement;
   COLOR_THEMES.forEach((t) => el.classList.remove(`theme-${t}`));
@@ -48,13 +40,11 @@ interface UiState {
   sidebarCollapsed: boolean;
   quickAddOpen: boolean;
   hiddenRoutes: string[];
-  sizeSystem: SizeSystem;
   toggleTheme: () => void;
   setColorTheme: (theme: ColorTheme) => void;
   toggleSidebar: () => void;
   setQuickAddOpen: (open: boolean) => void;
   toggleRoute: (route: string) => void;
-  setSizeSystem: (system: SizeSystem) => void;
 }
 
 export { COLOR_THEMES };
@@ -68,7 +58,6 @@ export const useUiStore = create<UiState>()(
       sidebarCollapsed: loadSidebarCollapsed(),
       quickAddOpen: false,
       hiddenRoutes: loadHiddenRoutes(),
-      sizeSystem: loadSizeSystem(),
 
       toggleTheme: () =>
         set(
@@ -95,16 +84,6 @@ export const useUiStore = create<UiState>()(
           },
           false,
           "ui/setColorTheme"
-        ),
-
-      setSizeSystem: (system) =>
-        set(
-          () => {
-            safeSetItem("synk-size-system", system);
-            return { sizeSystem: system };
-          },
-          false,
-          "ui/setSizeSystem"
         ),
 
       toggleSidebar: () =>

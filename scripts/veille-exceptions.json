@@ -88,5 +88,23 @@
     "motif": "async-executor 1.14.0 retire du registre, tire par zbus (tauri-plugin-opener, tauri-plugin-single-instance), Linux seulement : cargo tree --target x86_64-pc-windows-msvc -i vide le 2026-11-14 ; accepte par le user le 2026-11-14",
     "date": "2026-11-14",
     "echeance": "2026-12-14"
+  },
+  {
+    "id": "RUSTSEC-2026-0543",
+    "motif": "chrono n'est plus maintenu (avis informatif, aucune faille connue) : tire par fitparser et par Synk pour les dates ; le remplacer par jiff ou time est un chantier a part ; accepte par le user le 2026-11-28 pour la release 3.3.0",
+    "date": "2026-11-28",
+    "echeance": "2027-02-28"
+  },
+  {
+    "id": "majeure:@testing-library/jest-dom",
+    "motif": "jest-dom 8 : outil des tests, absent de l'app livree ; une majeure se monte a part, sur ordre du user (applications figees) ; accepte par le user le 2026-11-28 pour la release 3.3.0",
+    "date": "2026-11-28",
+    "echeance": "2027-02-28"
+  },
+  {
+    "id": "majeure:printpdf",
+    "motif": "printpdf epingle =0.12.8 (D04, D83, D84 : rendu PDF mesure) ; la 0.13 se monte a part avec ses controles de PDF, sur ordre du user ; accepte par le user le 2026-11-28 pour la release 3.3.0",
+    "date": "2026-11-28",
+    "echeance": "2027-02-28"
   }
 ]

@@ -1,28 +1,23 @@
 import { resolveBandIndex } from "../sizing";
-import { BRAND_RESOLVE_OPTS } from "./types";
-import { BRANDS } from "./index";
+import { deltaOf, type EstimateContext, type SizeCategoryDef } from "../category";
+import { readMeasure } from "../measures";
+import type { FitKey } from "../fits";
 import type { Brand, BrandSizeResult } from "./types";
-import type { CategoryKey, ClothingInputs } from "../types";
 
-function measureFor(category: CategoryKey, inputs: ClothingInputs): number | null {
-  if (category === "shirt") return inputs.neck;
-  if (category === "pants") return inputs.waist;
-  if (category === "shoes") return null;
-  return inputs.chest; // top, jacket
-}
-
+// La grille de la marque se lit comme la grille générique : même mesure, mêmes
+// bornes, même écart de coupe (registry.ts), seule la table change.
 export function estimateForBrand(
-  brandId: string,
-  category: CategoryKey,
-  inputs: ClothingInputs,
-  catalog: Brand[] = BRANDS
+  brand: Brand,
+  def: SizeCategoryDef,
+  ctx: EstimateContext,
+  fit: FitKey | null
 ): BrandSizeResult | null {
-  const brand = catalog.find((b) => b.id === brandId);
-  const bands = brand?.grids[category];
-  if (!bands || bands.length === 0) return null;
+  const bands = def.brandGrid ? brand.grids[def.brandGrid] : undefined;
+  if (!bands || bands.length === 0 || !def.reading) return null;
 
-  const value = measureFor(category, inputs);
-  const res = resolveBandIndex(value, bands, BRAND_RESOLVE_OPTS[category]);
+  const value = readMeasure(ctx.inputs, def.reading.measure);
+  if (value == null) return null;
+  const res = resolveBandIndex(value, bands, def.reading.opts, deltaOf(def.reading, fit));
   if (!res) return null;
 
   const result: BrandSizeResult = { label: res.band.label };

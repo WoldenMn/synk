@@ -3,6 +3,7 @@ pub mod types;
 
 use crate::body_catalog;
 use crate::error::AppError;
+use crate::size_catalog;
 use sqlx::SqlitePool;
 use tauri::State;
 
@@ -64,15 +65,23 @@ async fn fetch_active_treatments(pool: &SqlitePool) -> Result<Vec<String>, sqlx:
         .await
 }
 
+// Libelle et ordre viennent du catalogue partage avec l'ecran (size_catalog) ;
+// une categorie inconnue garde sa cle et passe en dernier.
 async fn fetch_sizes(pool: &SqlitePool) -> Result<Vec<SizeEntry>, sqlx::Error> {
     let rows: Vec<(String, String)> =
         sqlx::query_as("SELECT category, value FROM clothing_sizes ORDER BY category ASC")
             .fetch_all(pool)
             .await?;
-    Ok(rows
+    let mut sizes: Vec<SizeEntry> = rows
         .into_iter()
-        .map(|(category, value)| SizeEntry { category, value })
-        .collect())
+        .map(|(category, value)| SizeEntry {
+            label: size_catalog::label_of(&category),
+            category,
+            value,
+        })
+        .collect();
+    sizes.sort_by_key(|s| size_catalog::order_of(&s.category));
+    Ok(sizes)
 }
 
 // `pub` requis : les tests d'integration dans `tests/` sont compiles comme

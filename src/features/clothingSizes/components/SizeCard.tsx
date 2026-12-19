@@ -1,14 +1,24 @@
 import { Pencil } from "lucide-react";
+import type { FitKey } from "../fits";
 
 export type SizeBadge = "estimé" | "votre taille" | "saisi";
 
+export interface FitChip {
+  key: FitKey;
+  label: string;
+  value: string | null;
+  active: boolean;
+}
+
 interface SizeCardProps {
   label: string;
+  hint?: string;
   mainValue: string | null;
   badge: SizeBadge | null;
   conversions?: string;
   note?: string;
   alert?: string;
+  fits?: FitChip[];
   emptyLabel: string;
   editable: boolean;
   onEdit: () => void;
@@ -20,13 +30,35 @@ const BADGE_CLS: Record<SizeBadge, string> = {
   saisi: "bg-muted text-muted-foreground",
 };
 
+function FitChips({ label, fits }: { label: string; fits: FitChip[] }) {
+  return (
+    <ul className="mt-2.5 flex flex-wrap gap-1" aria-label={`${label}, taille par coupe`}>
+      {fits.map((f) => (
+        <li
+          key={f.key}
+          aria-current={f.active ? "true" : undefined}
+          className={`rounded px-1.5 py-0.5 text-xs ${
+            f.active
+              ? "bg-primary/15 font-semibold text-primary-text"
+              : "bg-muted text-muted-foreground"
+          }`}
+        >
+          {f.label} {f.value ?? "-"}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function SizeCard({
   label,
+  hint,
   mainValue,
   badge,
   conversions,
   note,
   alert,
+  fits,
   emptyLabel,
   editable,
   onEdit,
@@ -43,15 +75,19 @@ export function SizeCard({
         </button>
       )}
       <p className="text-xs uppercase tracking-wider text-muted-foreground">{label}</p>
+      {hint && <p className="mt-0.5 pr-6 text-xs text-muted-foreground">{hint}</p>}
 
       {mainValue == null ? (
-        editable ? (
-          <button onClick={onEdit} className="mt-2 text-sm text-primary-text hover:underline">
-            {emptyLabel}
-          </button>
-        ) : (
-          <p className="mt-2 text-sm text-muted-foreground">{emptyLabel}</p>
-        )
+        <>
+          {editable ? (
+            <button onClick={onEdit} className="mt-2 text-sm text-primary-text hover:underline">
+              {emptyLabel}
+            </button>
+          ) : (
+            <p className="mt-2 text-sm text-muted-foreground">{emptyLabel}</p>
+          )}
+          {note && <p className="mt-1.5 text-xs text-muted-foreground">{note}</p>}
+        </>
       ) : (
         <>
           <div className="mt-1 flex items-center gap-2">
@@ -67,6 +103,7 @@ export function SizeCard({
           {note && <p className="mt-1.5 text-xs text-muted-foreground">{note}</p>}
         </>
       )}
+      {fits && fits.length > 0 && <FitChips label={label} fits={fits} />}
     </div>
   );
 }

@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "groups": [
+    { "id": "hauts", "label": "Hauts" },
+    { "id": "bas", "label": "Bas" },
+    { "id": "accessoires", "label": "Accessoires" },
+    { "id": "pieds", "label": "Pieds" }
+  ],
+  "categories": [
+    {
+      "key": "top",
+      "label": "Haut",
+      "hint": "t-shirt, sweat, hoodie, pull",
+      "group": "hauts",
+      "order": 1
+    },
+    {
+      "key": "coat",
+      "label": "Blouson / manteau",
+      "hint": "porté sur un sweat : bomber, doudoune, parka",
+      "group": "hauts",
+      "order": 2
+    },
+    { "key": "shirt", "label": "Chemise", "hint": "taille de col", "group": "hauts", "order": 3 },
+    {
+      "key": "jacket",
+      "label": "Veste de costume",
+      "hint": "blazer, costume",
+      "group": "hauts",
+      "order": 4
+    },
+    {
+      "key": "pants",
+      "label": "Pantalon / jean",
+      "hint": "tour de taille et longueur",
+      "group": "bas",
+      "order": 5
+    },
+    {
+      "key": "joggers",
+      "label": "Jogging / short",
+      "hint": "taille élastique, cargo de survêtement",
+      "group": "bas",
+      "order": 6
+    },
+    {
+      "key": "belt",
+      "label": "Ceinture",
+      "hint": "longueur jusqu'au trou du milieu",
+      "group": "bas",
+      "order": 7
+    },
+    {
+      "key": "hat",
+      "label": "Casquette / bonnet",
+      "hint": "tour de tête",
+      "group": "accessoires",
+      "order": 8
+    },
+    {
+      "key": "bracelet",
+      "label": "Bracelet / montre",
+      "hint": "longueur du bracelet",
+      "group": "accessoires",
+      "order": 9
+    },
+    {
+      "key": "gloves",
+      "label": "Gants",
+      "hint": "tour de main",
+      "group": "accessoires",
+      "order": 10
+    },
+    { "key": "shoes", "label": "Chaussures", "hint": "pointure", "group": "pieds", "order": 11 },
+    {
+      "key": "socks",
+      "label": "Chaussettes",
+      "hint": "d'après la pointure",
+      "group": "pieds",
+      "order": 12
+    }
+  ]
+}

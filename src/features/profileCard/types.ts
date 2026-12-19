@@ -23,6 +23,8 @@ export interface Health {
 
 export interface SizeEntry {
   category: string;
+  // Libellé de categories.json, posé côté Rust (size_catalog) pour l'écran et le PDF.
+  label: string;
   value: string;
 }
 

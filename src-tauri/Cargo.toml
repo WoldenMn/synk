@@ -1,6 +1,6 @@
 [package]
 name = "synk"
-version = "1.0.1"
+version = "1.1.0"
 description = "Application de suivi sante et mensurations"
 authors = ["WoldenMn"]
 license = "LicenseRef-Proprietary"

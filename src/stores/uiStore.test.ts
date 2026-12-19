@@ -26,16 +26,6 @@ describe("uiStore", () => {
     expect(useUiStore.getState().colorTheme).toBe("emerald");
   });
 
-  it("sizeSystem par defaut est eu", () => {
-    expect(useUiStore.getState().sizeSystem).toBe("eu");
-  });
-
-  it("setSizeSystem met a jour l'état et persiste", () => {
-    useUiStore.getState().setSizeSystem("us");
-    expect(useUiStore.getState().sizeSystem).toBe("us");
-    expect(localStorage.getItem("synk-size-system")).toBe("us");
-  });
-
   it("toggleSidebar écrit le choix dans le stockage", () => {
     useUiStore.getState().toggleSidebar();
     expect(useUiStore.getState().sidebarCollapsed).toBe(true);

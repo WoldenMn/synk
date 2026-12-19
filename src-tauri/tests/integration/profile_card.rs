@@ -315,3 +315,35 @@ async fn every_page_of_a_multi_page_card_carries_its_own_footer() {
         "pied de page inattendu au-dela des {page_count} pages reelles"
     );
 }
+
+#[tokio::test]
+async fn card_sizes_carry_catalog_labels_in_catalog_order() {
+    use synk_lib::commands::export::render_profile_card;
+    use synk_lib::size_catalog;
+
+    let pool = crate::common::memory_pool().await;
+    for (category, value) in [("top", "L"), ("pants", "W34"), ("categorie_libre", "x")] {
+        sqlx::query(
+            "INSERT INTO clothing_sizes (category, value, source, updated_at) \
+             VALUES (?1, ?2, 'manual', datetime('now'))",
+        )
+        .bind(category)
+        .bind(value)
+        .execute(&pool)
+        .await
+        .unwrap();
+    }
+
+    let card = get_profile_card_inner(&pool).await.unwrap();
+    let keys: Vec<&str> = card.sizes.iter().map(|s| s.category.as_str()).collect();
+    assert_eq!(keys, ["top", "pants", "categorie_libre"]);
+    assert_eq!(card.sizes[0].label, size_catalog::label_of("top"));
+    assert_eq!(card.sizes[2].label, "categorie_libre");
+
+    let dir = crate::support::temp_dirs::tempdir().unwrap();
+    let path = dir.path().join("tailles.pdf");
+    render_profile_card(&card, &path).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    let text = String::from_utf8_lossy(&bytes);
+    assert!(pdf_has_text(&text, &size_catalog::label_of("pants")));
+}
